@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Générateur de Mèmes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .container {
+      display: flex;
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .editor, .gallery {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      flex: 1;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input[type="file"],
+    input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #3a7bd5;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2c60b0;
+    }
+
+    #gallery-empty {
+      color: #999;
+      text-align: center;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      display: block;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .gallery-item a {
+      display: block;
+      text-align: center;
+      padding: 5px;
+      font-size: 13px;
+      color: #3a7bd5;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Générateur de Mèmes</h1>
+
+<div class="container">
+
+  <!-- ÉDITEUR -->
+  <div class="editor">
+    <h2>Créer un mème</h2>
+
+    <label>Choisir une image :</label>
+    <input type="file" id="imageInput" accept="image/*" />
+
+    <label>Texte :</label>
+    <input type="text" id="texte" placeholder="Écris ton texte ici..." />
+
+    <canvas id="canvas" width="400" height="300"></canvas>
+
+    <button id="saveBtn">Sauvegarder dans la galerie</button>
+  </div>
+
+  <!-- GALERIE -->
+  <div class="gallery">
+    <h2>Galerie</h2>
+    <p id="gallery-empty">Aucun mème créé.</p>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+
+</div>
+
+<script>
+  // Récupération des éléments
+  var imageInput   = document.getElementById('imageInput');
+  var texteInput   = document.getElementById('texte');
+  var canvas       = document.getElementById('canvas');
+  var ctx          = canvas.getContext('2d');
+  var saveBtn      = document.getElementById('saveBtn');
+  var galleryGrid  = document.getElementById('galleryGrid');
+  var galleryEmpty = document.getElementById('gallery-empty');
+
+  // Variable pour stocker l'image chargée
+  var imageChargee = null;
+
+  // 1. Chargement de l'image
+  imageInput.addEventListener('change', function () {
+    var file = this.files[0];
+    var reader = new FileReader();
+
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        imageChargee = img;
+        dessiner();
+      };
+      img.src = e.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  // 2. Mise à jour en temps réel quand l'utilisateur tape
+  texteInput.addEventListener('input', function () {
+    dessiner();
+  });
+
+  // 3. Dessiner l'image et le texte sur le canvas
+  function dessiner() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (imageChargee) {
+      ctx.drawImage(imageChargee, 0, 0, canvas.width, canvas.height);
+    }
+
+    if (texteInput.value) {
+      ctx.font        = 'bold 40px Impact';
+      ctx.fillStyle   = 'white';
+      ctx.strokeStyle = 'black';
+      ctx.lineWidth   = 4;
+      ctx.textAlign   = 'center';
+      ctx.textBaseline = 'top';
+
+      ctx.strokeText(texteInput.value, canvas.width / 2, 10);
+      ctx.fillText(texteInput.value, canvas.width / 2, 10);
+    }
+  }
+
+  // 4. Sauvegarder dans la galerie
+  saveBtn.addEventListener('click', function () {
+    if (!imageChargee) {
+      alert("Choisissez d'abord une image.");
+      return;
+    }
+
+    var dataURL = canvas.toDataURL('image/png');
+
+    var item = document.createElement('div');
+    item.className = 'gallery-item';
+
+    var img = document.createElement('img');
+    img.src = dataURL;
+
+    var lien = document.createElement('a');
+    lien.href = dataURL;
+    lien.download = 'meme.png';
+    lien.textContent = 'Télécharger';
+
+    item.appendChild(img);
+    item.appendChild(lien);
+    galleryGrid.appendChild(item);
+
+    galleryEmpty.style.display = 'none';
+  });
+</script>
+
+</body>
+</html>
